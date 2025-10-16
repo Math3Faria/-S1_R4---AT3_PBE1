@@ -1,26 +1,18 @@
 const express = require('express');
 const app = express();
-const PORT = 8080;
+const PORT = 8081;
+
 app.use(express.json());
-app.post('/alunos', (req, res) => {
-    let soma = 0;
+
+app.post('/soma', (req, res) => {
     try {
-        const { nome, notas } = req.body;
-        if (nome && notas) {
-            for (let i = 0; i < notas.length; i++) {
-                if (notas.some(notas => typeof notas != 'number')) {
-                    return res.status(400).json({ message: `Digite as informações corretamente e envie novamente!` });
-                }                
-                soma += notas[i];
-            }
-            
-            const media = soma / notas.length;
-            if (media >= 6) {
-                res.status(201).json({ message: `A média das notas do(a) aluno(a) ${nome} é:, ${media}, APROVADO!` });
-            } else {
-                res.status(201).json({ message: `A média das notas do(a) aluno(a) ${nome} é:, ${media}, REPROVADO!` });
-            }
+        const { numeros } = req.body;
+        const valorInvalido = numeros.some(num => typeof num !== 'number')
+        if (valorInvalido) {
+            return res.status(400).json({ message: `Digite as informações corretamente e envie novamente!` });
         }
+        const soma = numeros.reduce((acumulador, atual) => acumulador + atual, 0);
+        res.status(201).json({ message: `A soma dos numeros é igual a ${soma}` });
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Ocorreu um erro ao processar a solicitação ', errorMessage: error.message })
